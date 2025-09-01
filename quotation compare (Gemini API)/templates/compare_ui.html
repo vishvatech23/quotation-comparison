@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quotation Compare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, Helvetica, Arial; }
+    pre code { white-space: pre-wrap; word-break: break-word; }
+
+    .label { font-size: 0.875rem; font-weight: 500; color: #374151; }
+
+    .input {
+      width: 100%;
+      border-radius: 0.5rem;
+      border: 1px solid #4e6384;
+      padding: 0.5rem 0.75rem;
+      outline: none;
+      transition: box-shadow 0.2s, border-color 0.2s;
+      background-color: #ffffff;
+      background-image: linear-gradient(to bottom, #ffffff, #f2f3f6);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .input:focus { box-shadow: 0 0 0 2px #3b82f6; border-color: #3b82f6; }
+
+    .pill {
+      display: inline-flex; align-items: center; border-radius: 9999px;
+      background-color: #eff6ff; padding: 0.25rem 0.5rem;
+      font-size: 0.75rem; font-weight: 500; color: #1d4ed8; border: 1px solid #bfdbfe;
+    }
+
+    .custom-btn {
+      font-size: 18px; display: inline-block; white-space: nowrap; outline: 0; border: 0; cursor: pointer;
+      will-change: box-shadow, transform;
+      background: radial-gradient(100% 100% at 100% 0%, #89E5FF 0%, #5468FF 100%);
+      box-shadow:
+        0px 0.01em 0.01em rgba(45, 35, 66, 0.3),
+        0px 0.3em 0.7em -0.01em rgba(45, 35, 66, 0.3),
+        inset 0px -0.01em 0px rgba(58, 65, 111, 0.5);
+      padding: 0 2em; border-radius: 0.3em; color: #fff; height: auto;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+      transition: box-shadow .15s ease, transform .15s ease;
+    }
+    .custom-btn:hover {
+      box-shadow:
+        0px 0.1em 0.2em rgba(45, 35, 66, 0.3),
+        0px 0.4em 0.7em -0.1em rgba(45, 35, 66, 0.3),
+        inset 0px -0.1em 0px #3c4fe0;
+      transform: translateY(-0.1em);
+    }
+    .custom-btn:active { box-shadow: inset 0px 0.1em 0.6em #3c4fe0; transform: translateY(0em); }
+
+    .tab-btn { padding: .5rem .75rem; border-radius: .5rem; font-size: .875rem; font-weight: 500; border-width: 1px; border-style: solid; }
+    .tab-active { background: linear-gradient(to bottom, #fff, #ecedf2); border-color: #c7d2fe; color: #1e3a8a; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .tab-inactive { background: transparent; border-color: transparent; color: #1f2937; }
+
+    @keyframes fadeInUp { from { opacity:0; transform: translateY(8px) } to { opacity:1; transform:none } }
+    .fade-in { animation: fadeInUp .5s ease-out forwards; }
+    .reveal { opacity: 0; transform: translateY(6px); }
+    .revealed { animation: fadeInUp .5s ease-out forwards; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { animation: none; opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-tr from-blue-100 via-blue-200 to-blue-300">
+  <div id="app" class="max-w-6xl mx-auto p-6 space-y-6 opacity-0">
+    <header class="flex items-center justify-between reveal">
+      <h1 class="text-2xl font-semibold text-blue-900">📊 Quotation Comparison</h1>
+      <a href="/" class="text-sm text-blue-700 hover:underline">API Docs</a>
+    </header>
+
+    <div class="flex gap-2">
+      <button id="tabStructured" class="tab-btn tab-active">Structured form</button>
+      <button id="tabNatural" class="tab-btn tab-inactive">Natural language</button>
+    </div>
+
+    <section id="panelStructured" class="bg-white rounded-2xl shadow p-5 reveal">
+      <form id="compareForm" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        <div class="md:col-span-6">
+          <label class="label">Brand <span class="text-red-500">*</span></label>
+          <input id="brand" class="input" placeholder="e.g., Samsung, Apple, Xiaomi" />
+          <p class="text-xs text-gray-500 mt-1">Tip: Leave “Models” empty to let the AI pick 2-3 popular ones.</p>
+        </div>
+        <div class="md:col-span-6">
+          <label class="label">Models (optional)</label>
+          <input id="models" class="input" placeholder="e.g., Galaxy S24, Galaxy S25 Ultra" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="label">Currency</label>
+          <select id="currency" class="input">
+            <option value="USD">USD/$</option>
+            <option value="EUR">EUR/€</option>
+            <option value="INR" selected>INR/₹</option>
+            <option value="GBP">GBP/£</option>
+          </select>
+        </div>
+        <div class="md:col-span-9">
+          <label class="label">Attributes (optional)</label>
+          <input id="attributes" class="input" placeholder="price,display,ram,storage,battery,camera,chipset,release_date" />
+        </div>
+        <div class="md:col-span-12 flex gap-3">
+          <button id="runBtn" type="submit" class="custom-btn">Compare</button>
+          <button type="button" id="resetBtn" class="px-4 py-2 rounded-lg border hover:bg-gray-50">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panelNatural" class="bg-white rounded-2xl shadow p-5 hidden">
+      <form id="nlForm" class="space-y-4">
+        <div>
+          <label class="label">Describe your comparison</label>
+          <textarea id="nlPrompt" class="input" rows="3"
+            placeholder="Example: Compare three recent Samsung phones in INR focusing on price, battery and camera."></textarea>
+          <p class="text-xs text-gray-500 mt-1">You can mention brand, models (optional), currency, and attributes in natural language.</p>
+        </div>
+        <div class="flex gap-3">
+          <button id="nlRunBtn" type="submit" class="custom-btn">Compare</button>
+          <button type="button" id="nlResetBtn" class="px-4 py-2 rounded-lg border hover:bg-gray-50">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- uploadPanel (matches JS) -->
+    <section id="uploadPanel" class="bg-white rounded-2xl shadow p-5 space-y-3 reveal">
+      <h3 class="text-base font-semibold text-gray-900">Upload Vendor Quotations</h3>
+      <div id="dropZone"
+           class="border-2 border-dashed border-blue-300 rounded-xl p-6 text-center cursor-pointer
+                  bg-gradient-to-br from-blue-50 to-white hover:from-blue-100 transition">
+        <p class="text-sm text-blue-800">Drag & drop CSV / XLSX / PDF / DOCX / TXT here, or click to select files.</p>
+        <p class="text-xs text-gray-500 mt-1">We'll extract the specs and return the same comparison JSON.</p>
+      </div>
+      <input id="fileInput" type="file" multiple class="hidden" accept=".csv,.xlsx,.xls,.pdf,.docx,.txt" />
+      <div class="flex gap-3">
+        <select id="uploadCurrency" class="input max-w-[140px]">
+          <option value="USD">USD/$</option>
+          <option value="EUR">EUR/€</option>
+          <option value="INR" selected>INR/₹</option>
+          <option value="GBP">GBP/£</option>
+        </select>
+        <input id="uploadBrand" class="input" placeholder="(Optional) Force brand, e.g., Samsung" />
+        <button id="uploadCompareBtn" type="button" class="custom-btn">Compare Uploaded Quotes</button>
+      </div>
+      <p id="uploadHint" class="text-xs text-gray-500"></p>
+    </section>
+
+    <section id="summaryWrap" class="grid grid-cols-1 md:grid-cols-3 gap-4 reveal"></section>
+
+    <section class="bg-white rounded-2xl shadow p-5 space-y-4 reveal">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-900">Comparison Table</h2>
+          <p id="tableSubtitle" class="text-sm text-gray-500"></p>
+        </div>
+        <div class="flex gap-3">
+          <button id="dlJson" class="px-3 py-2 rounded-lg border hover:bg-gray-50">Download JSON</button>
+          <button id="dlCsv"  class="px-3 py-2 rounded-lg border hover:bg-gray-50">Download CSV</button>
+        </div>
+      </div>
+      <div class="relative rounded-xl border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <div class="max-h-[520px] overflow-y-auto">
+            <table id="resultTable" class="w-full text-sm text-left">
+              <thead class="sticky top-0 z-10 bg-gray-100 text-gray-700 shadow-sm">
+                <tr>
+                  <th class="px-3 py-2">Model</th>
+                  <th class="px-3 py-2">Price</th>
+                  <th class="px-3 py-2">Display</th>
+                  <th class="px-3 py-2">RAM</th>
+                  <th class="px-3 py-2">Storage</th>
+                  <th class="px-3 py-2">Battery</th>
+                  <th class="px-3 py-2">Camera</th>
+                  <th class="px-3 py-2">Chipset</th>
+                  <th class="px-3 py-2">Release</th>
+                  <th class="px-3 py-2">Pros</th>
+                  <th class="px-3 py-2">Cons</th>
+                </tr>
+              </thead>
+              <tbody id="tbody" class="divide-y divide-gray-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p id="disclaimer" class="text-xs text-gray-500"></p>
+    </section>
+  </div>
+
+  <script>
+    let lastJson = null;
+
+    const tabStructured = document.getElementById('tabStructured');
+    const tabNatural    = document.getElementById('tabNatural');
+    const panelStructured = document.getElementById('panelStructured');
+    const panelNatural    = document.getElementById('panelNatural');
+
+    const form = document.getElementById('compareForm');
+    const brandEl = document.getElementById('brand');
+    const modelsEl = document.getElementById('models');
+    const currencyEl = document.getElementById('currency');
+    const attrsEl = document.getElementById('attributes');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const nlForm = document.getElementById('nlForm');
+    const nlPrompt = document.getElementById('nlPrompt');
+    const nlResetBtn = document.getElementById('nlResetBtn');
+
+    const summaryWrap = document.getElementById('summaryWrap');
+    const tbody = document.getElementById('tbody');
+    const subtitle = document.getElementById('tableSubtitle');
+    const disclaimer = document.getElementById('disclaimer');
+
+    const dlJson = document.getElementById('dlJson');
+    const dlCsv = document.getElementById('dlCsv');
+
+    function setTab(active) {
+      const on = (btn) => { btn.classList.add('tab-active'); btn.classList.remove('tab-inactive'); };
+      const off = (btn) => { btn.classList.remove('tab-active'); btn.classList.add('tab-inactive'); };
+
+      if (active === 'structured') {
+        on(tabStructured); off(tabNatural);
+        panelStructured.classList.remove('hidden');
+        panelNatural.classList.add('hidden');
+        animatePanel(panelStructured);
+        animateUploadPanel();            // FIXED: correct function name/case
+      } else {
+        on(tabNatural); off(tabStructured);
+        panelNatural.classList.remove('hidden');
+        panelStructured.classList.add('hidden');
+        animatePanel(panelNatural);
+        animateUploadPanel();
+      }
+    }
+    tabStructured.addEventListener('click', () => setTab('structured'));
+    tabNatural.addEventListener('click', () => setTab('natural'));
+
+    function iconCheck(cls) {
+      return `
+        <svg class="w-5 h-5 ${cls}" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M5 13l4 4L19 7"/>
+        </svg>`;
+    }
+
+    function card(title, value, color) {
+      const colors = {
+        green: 'bg-green-50 border-green-200 text-green-800',
+        blue:  'bg-blue-50 border-blue-200 text-blue-800',
+        purple:'bg-purple-50 border-purple-200 text-purple-800'
+      };
+      return `
+      <div class="p-4 rounded-xl border shadow ${colors[color]} flex items-center gap-3">
+        ${iconCheck('text-current')}
+        <div>
+          <div class="text-xs uppercase tracking-wide opacity-80">${title}</div>
+          <div class="text-base font-semibold">${value || '-'}</div>
+        </div>
+      </div>`;
+    }
+
+    function renderSummary(json) {
+      const s = json.summary || {};
+      summaryWrap.innerHTML = `
+        ${card('Best Value', s.best_value, 'green')}
+        ${card('Best Performance', s.best_performance, 'blue')}
+        ${card('Best Battery', s.best_battery, 'purple')}
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    }
+
+    function arrToList(arr) {
+      if (!arr || !arr.length) return '-';
+      const items = arr.map(x => `<li class="list-disc ml-5">${escapeHtml(x)}</li>`).join('');
+      return `
+        <details class="group">
+          <summary class="cursor-pointer text-blue-700 hover:underline">Show</summary>
+          <ul class="mt-1">${items}</ul>
+        </details>
+      `;
+    }
+
+    function renderTable(json) {
+      const cur = json.currency || '-';
+      subtitle.textContent = `${json.brand || '-'} — ${cur}`;
+      tbody.innerHTML = '';
+
+      (json.models || []).forEach((m, i) => {
+        const rowBg = i % 2 ? 'bg-gray-50 hover:bg-gray-100' : 'bg-white hover:bg-gray-50';
+        const price = m.price && (m.price.value != null)
+          ? `${m.price.value} ${cur}${m.price.note ? ` (${escapeHtml(m.price.note)})` : ''}`
+          : '-';
+
+        const tr = document.createElement('tr');
+        tr.className = rowBg;
+        tr.innerHTML = `
+          <td class="px-3 py-3 font-medium">${escapeHtml(m.name)}</td>
+          <td class="px-3 py-3">${price}</td>
+          <td class="px-3 py-3">${escapeHtml(m.specs?.display)}</td>
+          <td class="px-3 py-3">${escapeHtml(m.specs?.ram)}</td>
+          <td class="px-3 py-3">${escapeHtml(m.specs?.storage)}</td>
+          <td class="px-3 py-3">${escapeHtml(m.specs?.battery)}</td>
+          <td class="px-3 py-3">${escapeHtml(m.specs?.camera)}</td>
+          <td class="px-3 py-3">${escapeHtml(m.specs?.chipset)}</td>
+          <td class="px-3 py-3">${escapeHtml(m.release_date)}</td>
+          <td class="px-3 py-3">${arrToList(m.pros)}</td>
+          <td class="px-3 py-3">${arrToList(m.cons)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      disclaimer.textContent = json.disclaimer || '';
+    }
+
+    function download(filename, text, type='text/plain') {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    dlJson.addEventListener('click', () => {
+      if (!lastJson) return;
+      download(`comparison_${Date.now()}.json`, JSON.stringify(lastJson, null, 2), 'application/json');
+    });
+
+    dlCsv.addEventListener('click', () => {
+      if (!lastJson) return;
+      const cur = lastJson.currency || '';
+      const rows = (lastJson.models || []).map(m => ([
+        m.name,
+        (m.price && m.price.value != null) ? `${m.price.value} ${cur}` : '',
+        m.specs?.display || '',
+        m.specs?.ram || '',
+        m.specs?.storage || '',
+        m.specs?.battery || '',
+        m.specs?.camera || '',
+        m.specs?.chipset || '',
+        m.release_date || '',
+        (m.pros || []).join(' | '),
+        (m.cons || []).join(' | ')
+      ]));
+      const header = ['Model','Price','Display','RAM','Storage','Battery','Camera','Chipset','Release','Pros','Cons'];
+      const csv = [header, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+      download(`comparison_${Date.now()}.csv`, csv, 'text/csv');
+    });
+
+    resetBtn.addEventListener('click', () => {
+      brandEl.value = '';
+      modelsEl.value = '';
+      attrsEl.value = '';
+      currencyEl.value = 'INR';
+      summaryWrap.innerHTML = '';
+      tbody.innerHTML = '';
+      subtitle.textContent = '';
+      disclaimer.textContent = '';
+      lastJson = null;
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const brand = brandEl.value.trim();
+      if (!brand) { alert('Please enter a brand.'); return; }
+
+      const models = modelsEl.value.split(',').map(s => s.trim()).filter(Boolean);
+      const attributes = attrsEl.value.split(',').map(s => s.trim()).filter(Boolean);
+
+      const res = await fetch('/compare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          brand,
+          models: models.length ? models : undefined,
+          currency: currencyEl.value,
+          attributes: attributes.length ? attributes : undefined
+        })
+      });
+
+      let data; try { data = await res.json(); } catch { data = null; }
+      if (!res.ok) { alert(data?.error || 'Server error'); return; }
+
+      lastJson = data;
+      renderSummary(data);
+      renderTable(data);
+    });
+
+    nlResetBtn.addEventListener('click', () => {
+      nlPrompt.value = '';
+      summaryWrap.innerHTML = '';
+      tbody.innerHTML = '';
+      subtitle.textContent = '';
+      disclaimer.textContent = '';
+      lastJson = null;
+    });
+
+    nlForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const prompt = nlPrompt.value.trim();
+      if (!prompt) { alert('Please enter a prompt.'); return; }
+
+      const res = await fetch('/compare_nl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+
+      let data; try { data = await res.json(); } catch { data = null; }
+      if (!res.ok) {
+        alert(data?.error || 'Server error (is /compare_nl implemented?)');
+        return;
+      }
+
+      lastJson = data;
+      renderSummary(data);
+      renderTable(data);
+    });
+
+    const dropZone   = document.getElementById('dropZone');
+    const fileInput  = document.getElementById('fileInput');
+    // FIXED: id matches the HTML button (uploadCompareBtn)
+    const uploadBtn  = document.getElementById('uploadCompareBtn');
+    const upCurrency = document.getElementById('uploadCurrency');
+    const upBrand    = document.getElementById('uploadBrand');
+    const uploadHint = document.getElementById('uploadHint');
+
+    function setUploading(state, msg='') {
+      uploadBtn.disabled = state;
+      uploadHint.textContent = msg;
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-100'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('bg-blue-100'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('bg-blue-100');
+      if (e.dataTransfer.files?.length) fileInput.files = e.dataTransfer.files;
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert('Please select or drop at least one quotation file.'); return;
+      }
+      const fd = new FormData();
+      Array.from(fileInput.files).forEach(f => fd.append('files', f));
+      fd.append('currency', upCurrency.value);
+      if (upBrand.value.trim()) fd.append('brand', upBrand.value.trim());
+
+      try {
+        setUploading(true, 'Uploading & analyzing…');
+        const res = await fetch('/upload_quotes', { method: 'POST', body: fd });
+        let data; try { data = await res.json(); } catch { data = null; }
+        if (!res.ok) { throw new Error(data?.error || 'Server error'); }
+
+        lastJson = data;
+        renderSummary(data);
+        renderTable(data);
+        setUploading(false, 'Done.');
+      } catch (err) {
+        setUploading(false, '');
+        alert(err.message || err);
+      }
+    });
+
+    function runStaggerReveal(container, selector) {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const items = Array.from(container.querySelectorAll(selector));
+
+      items.forEach(el => {
+        el.classList.remove('revealed');
+        el.classList.add('reveal');
+        el.style.opacity = '';
+        el.style.transform = '';
+      });
+
+      if (prefersReduced) {
+        items.forEach(el => {
+          el.classList.remove('reveal');
+          el.classList.add('revealed');
+        });
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        items.forEach((el, i) => {
+          setTimeout(() => el.classList.add('revealed'), 120 * i);
+        });
+      });
+    }
+
+    function animatePanel(panelEl) {
+      const structuredForm = panelEl.querySelector('#compareForm');
+      if (structuredForm) { runStaggerReveal(panelEl, '#compareForm > *'); return; }
+      const nlForm = panelEl.querySelector('#nlForm');
+      if (nlForm) { runStaggerReveal(panelEl, '#nlForm > *'); return; }
+      runStaggerReveal(panelEl, ':scope > *');
+    }
+
+    function animateUploadPanel() {
+      const up = document.getElementById('uploadPanel');
+      if (!up) return;
+      runStaggerReveal(up, ':scope > *');
+    }
+
+    // initial tab + placeholders
+    setTab('structured');
+    brandEl.value = '';
+    modelsEl.placeholder = 'e.g., Galaxy S25 Ultra, iPhone 15 Pro Max';
+    attrsEl.placeholder = 'price, display, ram, storage, battery, camera, etc';
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const app = document.getElementById('app');
+      requestAnimationFrame(() => {
+        app.classList.add('fade-in');
+        app.classList.remove('opacity-0');
+      });
+    });
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const items = Array.from(document.querySelectorAll('.reveal'));
+      if (prefersReduced) {
+        items.forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+        return;
+      }
+      items.forEach((el, i) => {
+        setTimeout(() => el.classList.add('revealed'), 120 * i);
+      });
+    });
+  </script>
+</body>
+</html>
