@@ -13,7 +13,7 @@ GOOGLE_API_KEY = (os.getenv("GOOGLE_API_KEY") or "").strip()
 
 # 2) Optional hardcoded fallback for local dev ONLY (remove in prod)
 if not GOOGLE_API_KEY:
-    GOOGLE_API_KEY = "AIzaSyDVen4pRa6YyR_HgBTnsKayx8w2sy8O3Hc" 
+    GOOGLE_API_KEY = " " 
 
 # 3) Choose model (override with ENV: GEMINI_MODEL if needed)
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
@@ -225,3 +225,4 @@ def compare_nl():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5001, debug=True)
+
